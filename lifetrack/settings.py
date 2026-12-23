@@ -8,8 +8,14 @@ SECRET_KEY = os.environ.get(
     "DJANGO_SECRET_KEY",
     "local-development-" + secrets.token_urlsafe(48),
 )
-DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
-ALLOWED_HOSTS = ["127.0.0.1", "localhost", "testserver"]
+DEBUG = os.environ.get("DJANGO_DEBUG", "0") == "1"
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get(
+        "DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost,testserver"
+    ).split(",")
+    if host.strip()
+]
 
 INSTALLED_APPS = [
     "django.contrib.staticfiles",
@@ -28,7 +34,7 @@ WSGI_APPLICATION = "lifetrack.wsgi.application"
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "lifetrack.db",
+        "NAME": os.environ.get("LIFETRACK_DB_PATH", str(BASE_DIR / "lifetrack.db")),
     }
 }
 
